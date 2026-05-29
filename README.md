@@ -156,3 +156,60 @@ El nombre del Lambda se puede ver en la consola de Lambda o en los outputs del `
 | GET | `/recommendations/top-picks` | Productos populares |
 | GET | `/recommendations/user/{userId}` | Recomendados para el usuario |
 | GET | `/recommendations/similar/{itemId}` | Usuarios también vieron |
+
+
+---
+
+## 7. Eliminar todos los recursos
+
+### 7.1 Eliminar campaigns de Personalize
+
+Las campaigns generan costo continuo, elimínalas primero:
+
+```bash
+aws personalize delete-campaign \
+  --campaign-arn arn:aws:personalize:us-east-1:<account-id>:campaign/top-picks-campaign \
+  --profile tuxpas --region us-east-1
+
+aws personalize delete-campaign \
+  --campaign-arn arn:aws:personalize:us-east-1:<account-id>:campaign/user-personalization-campaign \
+  --profile tuxpas --region us-east-1
+
+aws personalize delete-campaign \
+  --campaign-arn arn:aws:personalize:us-east-1:<account-id>:campaign/similar-items-campaign \
+  --profile tuxpas --region us-east-1
+```
+
+### 7.2 Eliminar solutions y dataset group de Personalize
+
+En la consola de AWS → Personalize → Dataset groups → `ecommerce-recommendations`:
+
+1. Eliminar cada **solution** (esperar a que el estado sea `DELETE PENDING` → `DELETED`)
+2. Eliminar cada **dataset** (Interactions, Users, Items)
+3. Eliminar el **dataset group**
+
+> Personalize no permite eliminar el dataset group si aún tiene recursos activos. Hay que eliminar en orden: campaigns → solutions → datasets → dataset group.
+
+### 7.3 Vaciar el bucket S3
+
+El bucket de Personalize debe estar vacío antes de que CDK pueda eliminarlo:
+
+```bash
+# Obtener el nombre del bucket desde los outputs del PersonalizeStack
+aws s3 rm s3://<BucketName> --recursive --profile tuxpas
+```
+
+### 7.4 Eliminar los stacks de CDK
+
+```bash
+npx cdk destroy Personalize-Demo-FrontendStack --profile tuxpas
+npx cdk destroy Personalize-Demo-PersonalizeStack --profile tuxpas
+npx cdk destroy Personalize-Demo-ApiStack --profile tuxpas
+npx cdk destroy Personalize-Demo-AuthStack --profile tuxpas
+npx cdk destroy Personalize-Demo-DatabaseStack --profile tuxpas
+```
+
+> ⚠️ La tabla DynamoDB tiene `removalPolicy: RETAIN` por defecto en CDK. Si quieres eliminarla también, hazlo manualmente desde la consola o con:
+> ```bash
+> aws dynamodb delete-table --table-name <TableName> --profile tuxpas --region us-east-1
+> ```
