@@ -34,9 +34,9 @@ export class ApiStack extends cdk.Stack {
       runtime: lambda.Runtime.NODEJS_22_X,
       timeout: cdk.Duration.seconds(10),
       environment: {
-        TOP_PICKS_CAMPAIGN_ARN: '',
-        USER_PERSONALIZATION_CAMPAIGN_ARN: '',
-        SIMILAR_ITEMS_CAMPAIGN_ARN: '',
+        TOP_PICKS_CAMPAIGN_ARN: process.env.TOP_PICKS_CAMPAIGN_ARN ?? '',
+        USER_PERSONALIZATION_CAMPAIGN_ARN: process.env.USER_PERSONALIZATION_CAMPAIGN_ARN ?? '',
+        SIMILAR_ITEMS_CAMPAIGN_ARN: process.env.SIMILAR_ITEMS_CAMPAIGN_ARN ?? '',
       },
       bundling: { externalModules: ['@aws-sdk/*', '@aws-sdk/client-personalize-runtime'] },
     });
